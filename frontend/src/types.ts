@@ -155,6 +155,7 @@ export interface RegisterInput {
 
 export interface ListingInput {
   cropName: string;
+  categoryId: number;
   quantity: number;
   unit: string;
   grade: Grade;
