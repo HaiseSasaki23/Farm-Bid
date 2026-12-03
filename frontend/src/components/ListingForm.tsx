@@ -21,8 +21,11 @@ export function validateListing(v: ListingInput): Errors {
   return e;
 }
 
-// "Rice (Dinorado)" -> "Dinorado". Names without brackets stay as they are.
-const variety = (name: string) => name.match(/\((.+)\)\s*$/)?.[1] ?? name;
+// "Rice (Jasmine)" -> { type: "Rice", variety: "Jasmine" }. "Tomato" -> { type: "Tomato", variety: "" }.
+const split = (name: string) => {
+  const m = name.match(/^(.*?)\s*\((.+)\)\s*$/);
+  return m ? { type: m[1], variety: m[2] } : { type: name, variety: '' };
+};
 
 export function ListingForm({
   initial, submitLabel, busy, serverError, onSubmit, onCancel,
@@ -49,9 +52,12 @@ export function ListingForm({
   const [errors, setErrors] = useState<Errors>({});
   const [photoError, setPhotoError] = useState<string | null>(null);
 
+  const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((p) => ({ ...p, [k]: val }));
+
   // Crop catalog: categories with their crops. null = still loading, [] = unavailable.
   const [catalog, setCatalog] = useState<CropCategory[] | null>(null);
   const [categoryId, setCategoryId] = useState('');
+  const [typed, setTyped] = useState(''); // what the farmer typed in "Crop name"
 
   useEffect(() => {
     let alive = true;
@@ -59,10 +65,13 @@ export function ListingForm({
       .then((list) => {
         if (!alive) return;
         setCatalog(list);
-        // When editing, preselect the category of the current crop.
+        // When editing, preselect the category and crop of the current listing.
         if (initial) {
           const hit = list.find((c) => c.crops.some((x) => x.cropName.toLowerCase() === initial.cropName.toLowerCase()));
-          if (hit) setCategoryId(String(hit.id));
+          if (hit) {
+            setCategoryId(String(hit.id));
+            setTyped(split(initial.cropName).type);
+          }
         }
       })
       .catch(() => { if (alive) setCatalog([]); });
@@ -71,9 +80,22 @@ export function ListingForm({
   }, []);
 
   const useDropdowns = catalog === null || catalog.length > 0;
-  const crops = catalog?.find((c) => String(c.id) === categoryId)?.crops ?? [];
+  const categoryCrops = catalog?.find((c) => String(c.id) === categoryId)?.crops ?? [];
+  const types = [...new Set(categoryCrops.map((x) => split(x.cropName).type))];
+  const optionsFor = (t: string) => categoryCrops.filter((x) => split(x.cropName).type === t);
+  const matchType = (text: string) => types.find((t) => t.toLowerCase() === text.trim().toLowerCase()) ?? '';
 
-  const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((p) => ({ ...p, [k]: val }));
+  const matched = matchType(typed);
+  const options = matched ? optionsFor(matched) : [];
+  const needsVariety = options.some((x) => split(x.cropName).variety);
+
+  const typeCrop = (text: string) => {
+    setTyped(text);
+    const m = matchType(text);
+    const opts = m ? optionsFor(m) : [];
+    // A crop without varieties (like Tomato) is chosen as soon as its name is typed.
+    set('cropName', opts.length === 1 && !split(opts[0].cropName).variety ? opts[0].cropName : '');
+  };
 
   const submit = (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -98,6 +120,11 @@ export function ListingForm({
   };
 
   const err = (k: keyof ListingInput) => (errors[k] ? <span className="error-text">{errors[k]}</span> : null);
+  const cropError = errors.cropName ? (
+    <span className="error-text">
+      {typed.trim() && !matched ? 'That crop is not in the list. Pick one from the suggestions.' : 'Choose a category, crop name and variety.'}
+    </span>
+  ) : null;
 
   return (
     <form onSubmit={submit} noValidate className="stack">
@@ -112,7 +139,7 @@ export function ListingForm({
                 className={`select ${errors.cropName && !categoryId ? 'invalid' : ''}`}
                 value={categoryId}
                 disabled={catalog === null}
-                onChange={(e) => { setCategoryId(e.target.value); set('cropName', ''); }}
+                onChange={(e) => { setCategoryId(e.target.value); setTyped(''); set('cropName', ''); }}
               >
                 <option value="">{catalog === null ? 'Loading…' : 'Choose a category'}</option>
                 {(catalog ?? []).map((c) => <option key={c.id} value={c.id}>{c.categoryName}</option>)}
@@ -120,18 +147,34 @@ export function ListingForm({
             </div>
             <div className="field">
               <label htmlFor="crop">Crop name</label>
-              <select
+              <input
                 id="crop"
-                className={`select ${errors.cropName ? 'invalid' : ''}`}
-                value={v.cropName}
+                className={`input no-arrow ${errors.cropName && categoryId && !matched ? 'invalid' : ''}`}
+                list="crop-types"
+                autoComplete="off"
+                value={typed}
                 disabled={!categoryId}
-                onChange={(e) => set('cropName', e.target.value)}
-              >
-                <option value="">{categoryId ? 'Choose a crop' : 'Choose a category first'}</option>
-                {crops.map((x) => <option key={x.id} value={x.cropName}>{variety(x.cropName)}</option>)}
-              </select>
-              {errors.cropName && <span className="error-text">Choose a category and a crop.</span>}
+                onChange={(e) => typeCrop(e.target.value)}
+                placeholder={categoryId ? 'Type to search, e.g. Rice' : 'Choose a category first'}
+              />
+              <datalist id="crop-types">{types.map((t) => <option key={t} value={t} />)}</datalist>
+              {!needsVariety && cropError}
             </div>
+            {needsVariety && (
+              <div className="field full">
+                <label htmlFor="variety">Variety</label>
+                <select
+                  id="variety"
+                  className={`select ${errors.cropName ? 'invalid' : ''}`}
+                  value={v.cropName}
+                  onChange={(e) => set('cropName', e.target.value)}
+                >
+                  <option value="">Choose a variety</option>
+                  {options.map((x) => <option key={x.id} value={x.cropName}>{split(x.cropName).variety}</option>)}
+                </select>
+                {cropError}
+              </div>
+            )}
           </>
         ) : (
           <div className="field full">
