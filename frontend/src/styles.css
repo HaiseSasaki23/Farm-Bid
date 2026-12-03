@@ -978,3 +978,5 @@ main.page::after { content: ''; position: absolute; bottom: 0; left: calc(50% - 
 .bid-mine { background: color-mix(in srgb, var(--mango) 14%, transparent); }
 .bid-lead { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: var(--mango); color: var(--leaf); font-size: 0.7rem; font-weight: 800; vertical-align: middle; }
 .quick-bids { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+/* Crop name: typing box without the browser's dropdown arrow */
+.no-arrow::-webkit-calendar-picker-indicator { display: none !important; }

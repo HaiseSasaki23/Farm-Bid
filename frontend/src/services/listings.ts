@@ -7,6 +7,8 @@ type ApiListing = {
   farmer?: { id: number; fullName: string }; crop?: { id: number; cropName: string };
 };
 type Crop = { id: number; cropName: string };
+export type CropOption = { id: number; cropName: string };
+export type CropCategory = { id: number; categoryName: string; crops: CropOption[] };
 
 const status = (value: string): ListingStatus => value === 'Active' ? 'Available' : value === 'Closed' ? 'Sold' : 'Unavailable';
 const grade = (quality: string): 'A' | 'B' | 'C' => quality.toUpperCase().startsWith('A') ? 'A' : quality.toUpperCase().startsWith('C') ? 'C' : 'B';
@@ -47,6 +49,7 @@ function sortAndFilter(listings: ListingView[], f: ListingFilters) {
 }
 
 export const harvestService = {
+  async catalog() { return request<CropCategory[]>('/api/Crop/catalog'); },
   async search(filters: ListingFilters = {}) { return sortAndFilter((await request<ApiListing[]>('/api/Listing')).map(mapListing), filters); },
   async locations() { return [...new Set((await request<ApiListing[]>('/api/Listing')).map(x => x.location))].sort(); },
   async get(id: number) { return mapListing(await request<ApiListing>(`/api/Listing/${id}`)); },
