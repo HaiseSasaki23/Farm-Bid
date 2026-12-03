@@ -125,15 +125,9 @@ public class StatisticsRepository
     {
         var farmerPerformance = await _context.HarvestingListings
             .AsNoTracking()
-            .GroupBy(l => new
-            {
-                l.FarmerId,
-                FarmerName = l.Farmer!.FullName
-            })
+            .GroupBy(l => l.FarmerId)
             .Select(g => new FarmerPerformanceDto
             {
-                FarmerName = g.Key.FarmerName,
-
                 TotalListings = g.Count(),
 
                 ActiveListings = g.Count(l => l.Status == "Active"),
@@ -162,5 +156,28 @@ public class StatisticsRepository
             .ToListAsync();
 
         return farmerPerformance;
+    }
+
+    public async Task<FarmerOwnPerformanceDto> GetOwnFarmerPerformanceAsync(long farmerId)
+    {
+        var performance = await _context.HarvestingListings
+            .AsNoTracking()
+            .Where(l => l.FarmerId == farmerId)
+            .GroupBy(l => l.FarmerId)
+            .Select(g => new FarmerOwnPerformanceDto
+            {
+                TotalListings = g.Count(),
+                ActiveListings = g.Count(l => l.Status == "Active"),
+                TotalQuantityListedKg = g.Sum(l => l.Quantity),
+                TotalBidsReceived = g.SelectMany(l => l.Bids).Count(),
+                CompletedTransactions = g.SelectMany(l => l.Bids)
+                    .Count(b => b.Transaction != null && b.Transaction.TransactionStatus == "Completed"),
+                TotalSalesValue = g.SelectMany(l => l.Bids)
+                    .Where(b => b.Transaction != null && b.Transaction.TransactionStatus == "Completed")
+                    .Sum(b => (decimal?)b.Transaction!.TotalAmount) ?? 0m
+            })
+            .SingleOrDefaultAsync();
+
+        return performance ?? new FarmerOwnPerformanceDto();
     }
 }

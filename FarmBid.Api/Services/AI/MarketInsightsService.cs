@@ -34,4 +34,9 @@ public class MarketInsightsService
         return await _statisticsRepository.GetFarmerPerformanceAsync();
     }
 
+    public async Task<FarmerOwnPerformanceDto> GetOwnFarmerPerformanceAsync(long farmerId)
+    {
+        return await _statisticsRepository.GetOwnFarmerPerformanceAsync(farmerId);
+    }
+
 }

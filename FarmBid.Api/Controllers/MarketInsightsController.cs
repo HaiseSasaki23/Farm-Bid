@@ -1,5 +1,6 @@
 
 using FarmBid.Api.Services.AI;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -55,7 +56,36 @@ public class MarketInsightsController : ControllerBase
         var farmerPerformance =
             await _marketInsightsService.GetFarmerPerformanceAsync();
 
-        return Ok(farmerPerformance);
+        // Deliberately expose metrics only. Farmer identities never leave the API.
+        var anonymized = farmerPerformance
+            .Select((performance, index) => new
+            {
+                FarmerLabel = $"Farmer {index + 1}",
+                performance.TotalListings,
+                performance.ActiveListings,
+                performance.TotalQuantityListedKg,
+                performance.TotalBidsReceived,
+                performance.CompletedTransactions,
+                performance.TotalSalesValue
+            });
+
+        return Ok(anonymized);
+    }
+
+    // GET: api/market-insights/my-performance
+    // Only a farmer may view their own detailed performance.
+    [HttpGet("my-performance")]
+    [Authorize(Roles = "Farmer")]
+    public async Task<IActionResult> GetMyPerformance()
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!long.TryParse(userIdValue, out var farmerId))
+            return Unauthorized();
+
+        var performance = await _marketInsightsService
+            .GetOwnFarmerPerformanceAsync(farmerId);
+
+        return Ok(performance);
     }
 
 }

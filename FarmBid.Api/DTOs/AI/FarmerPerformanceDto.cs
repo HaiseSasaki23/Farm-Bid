@@ -3,8 +3,6 @@ namespace FarmBid.Api.DTOs.AI;
 
 public class FarmerPerformanceDto
 {
-    public string FarmerName { get; set; } = string.Empty;
-
     public int TotalListings { get; set; }
 
     public int ActiveListings { get; set; }
