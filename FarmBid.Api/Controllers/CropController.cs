@@ -28,6 +28,27 @@ public class CropController : ControllerBase
         return Ok(crops);
     }
 
+        // GET: api/Crop/catalog
+    // Categories with their crops, for the listing form dropdowns.
+    [HttpGet("catalog")]
+    public async Task<IActionResult> GetCatalog()
+    {
+        var categories = await _context.CropCategories
+            .AsNoTracking()
+            .OrderBy(c => c.CategoryName)
+            .Select(c => new
+            {
+                c.Id,
+                c.CategoryName,
+                Crops = c.Crops
+                    .OrderBy(x => x.CropName)
+                    .Select(x => new { x.Id, x.CropName })
+                    .ToList()
+            })
+            .ToListAsync();
+
+        return Ok(categories);
+    }
     // GET: api/Crop/1
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetCropById(int id)
