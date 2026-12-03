@@ -1,3 +1,4 @@
+
 using FarmBid.Api.Data;
 using FarmBid.Api.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -28,8 +29,7 @@ public class CropController : ControllerBase
         return Ok(crops);
     }
 
-        // GET: api/Crop/catalog
-    // Categories with their crops, for the listing form dropdowns.
+    // GET: api/Crop/catalog
     [HttpGet("catalog")]
     public async Task<IActionResult> GetCatalog()
     {
@@ -49,9 +49,10 @@ public class CropController : ControllerBase
 
         return Ok(categories);
     }
+
     // GET: api/Crop/1
-    [HttpGet("{id:int}")]
-    public async Task<IActionResult> GetCropById(int id)
+    [HttpGet("{id:long}")]
+    public async Task<IActionResult> GetCropById(long id)
     {
         var crop = await _context.Crops.FindAsync(id);
 
@@ -68,18 +69,36 @@ public class CropController : ControllerBase
 
     // POST: api/Crop
     [HttpPost]
-    public async Task<IActionResult> CreateCrop(
-        [FromBody] Crop request)
+    public async Task<IActionResult> CreateCrop([FromBody] Crop request)
     {
-        var cropName = request.CropName.Trim();
-
-        if (string.IsNullOrWhiteSpace(cropName))
+        if (string.IsNullOrWhiteSpace(request.CropName))
         {
             return BadRequest(new
             {
                 message = "Crop name is required."
             });
         }
+
+        if (request.CategoryId <= 0)
+        {
+            return BadRequest(new
+            {
+                message = "A valid category ID is required."
+            });
+        }
+
+        var categoryExists = await _context.CropCategories
+            .AnyAsync(c => c.Id == request.CategoryId);
+
+        if (!categoryExists)
+        {
+            return BadRequest(new
+            {
+                message = "The selected crop category does not exist."
+            });
+        }
+
+        var cropName = request.CropName.Trim();
 
         var exists = await _context.Crops
             .AnyAsync(c => c.CropName.ToLower() == cropName.ToLower());
@@ -94,6 +113,7 @@ public class CropController : ControllerBase
 
         var crop = new Crop
         {
+            CategoryId = request.CategoryId,
             CropName = cropName,
             Description = request.Description?.Trim() ?? string.Empty
         };
@@ -109,9 +129,9 @@ public class CropController : ControllerBase
     }
 
     // PUT: api/Crop/1
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:long}")]
     public async Task<IActionResult> UpdateCrop(
-        int id,
+        long id,
         [FromBody] Crop request)
     {
         var crop = await _context.Crops.FindAsync(id);
@@ -124,15 +144,34 @@ public class CropController : ControllerBase
             });
         }
 
-        var cropName = request.CropName.Trim();
-
-        if (string.IsNullOrWhiteSpace(cropName))
+        if (string.IsNullOrWhiteSpace(request.CropName))
         {
             return BadRequest(new
             {
                 message = "Crop name is required."
             });
         }
+
+        if (request.CategoryId <= 0)
+        {
+            return BadRequest(new
+            {
+                message = "A valid category ID is required."
+            });
+        }
+
+        var categoryExists = await _context.CropCategories
+            .AnyAsync(c => c.Id == request.CategoryId);
+
+        if (!categoryExists)
+        {
+            return BadRequest(new
+            {
+                message = "The selected crop category does not exist."
+            });
+        }
+
+        var cropName = request.CropName.Trim();
 
         var exists = await _context.Crops.AnyAsync(c =>
             c.Id != id &&
@@ -146,6 +185,7 @@ public class CropController : ControllerBase
             });
         }
 
+        crop.CategoryId = request.CategoryId;
         crop.CropName = cropName;
         crop.Description = request.Description?.Trim() ?? string.Empty;
 
@@ -159,8 +199,8 @@ public class CropController : ControllerBase
     }
 
     // DELETE: api/Crop/1
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteCrop(int id)
+    [HttpDelete("{id:long}")]
+    public async Task<IActionResult> DeleteCrop(long id)
     {
         var crop = await _context.Crops.FindAsync(id);
 
