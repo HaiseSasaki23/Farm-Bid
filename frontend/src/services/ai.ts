@@ -18,7 +18,7 @@ export const marketInsightsService = {
 
 export const aiReportService = {
   list: () => request<MarketReport[]>('/api/ai-reports'),
-  generate: (period?: { startDate?: string; endDate?: string }) => request<MarketReport>('/api/ai-reports/generate', {
+  generate: (period?: { isOverall?: boolean; startDate?: string; endDate?: string }) => request<MarketReport>('/api/ai-reports/generate', {
     method: 'POST',
     body: JSON.stringify(period ?? {}),
   }),

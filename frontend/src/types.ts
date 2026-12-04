@@ -38,6 +38,7 @@ export interface HarvestListing {
   startingPrice: number; // per unit
   description: string;
   imagePath?: string; // URL or data URL
+  imagePaths?: string[];
   status: ListingStatus;
   createdAt: string;
 }
@@ -170,6 +171,8 @@ export interface MarketReport {
   reportType: string;
   reportContent: string;
   modelName?: string;
+  periodStart: string;
+  periodEnd: string;
   generatedAt: string;
 }
 
@@ -223,6 +226,7 @@ export interface ListingInput {
   startingPrice: number;
   description: string;
   imagePath?: string;
+  imagePaths?: string[];
 }
 
 export interface ListingFilters {

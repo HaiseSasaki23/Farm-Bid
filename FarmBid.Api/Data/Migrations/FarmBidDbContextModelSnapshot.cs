@@ -308,8 +308,7 @@ namespace FarmBid.Api.Data.Migrations
 
                     b.Property<string>("ImageUrl")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
+                        .HasColumnType("text")
                         .HasColumnName("image_url");
 
                     b.Property<long>("ListingId")

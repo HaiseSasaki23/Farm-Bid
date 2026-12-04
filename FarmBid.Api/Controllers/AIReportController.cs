@@ -46,6 +46,8 @@ public class AIReportController : ControllerBase
                 ReportType = r.ReportType,
                 ReportContent = r.ReportContent,
                 ModelName = r.ModelName,
+                PeriodStart = r.PeriodStart,
+                PeriodEnd = r.PeriodEnd,
                 GeneratedAt = r.GeneratedAt
             })
             .ToListAsync();
@@ -74,6 +76,8 @@ public class AIReportController : ControllerBase
                 ReportType = r.ReportType,
                 ReportContent = r.ReportContent,
                 ModelName = r.ModelName,
+                PeriodStart = r.PeriodStart,
+                PeriodEnd = r.PeriodEnd,
                 GeneratedAt = r.GeneratedAt
             })
             .FirstOrDefaultAsync();
@@ -105,6 +109,7 @@ public class AIReportController : ControllerBase
             var report = await _aiReportService
                 .GenerateOverallReportAsync(
                     userId,
+                    request?.IsOverall ?? true,
                     request?.StartDate,
                     request?.EndDate,
                     cancellationToken);

@@ -20,6 +20,7 @@ public class ListingRepository
             .AsNoTracking()
             .Include(l => l.Crop)
             .Include(l => l.Farmer)
+            .Include(l => l.Images)
             .OrderByDescending(l => l.CreatedAt)
             .ToListAsync();
     }
@@ -31,6 +32,8 @@ public class ListingRepository
             .AsNoTracking()
             .Include(l => l.Crop)
             .Include(l => l.Farmer)
+            .Include(l => l.Images)
+            .Include(l => l.Images)
             .FirstOrDefaultAsync(l => l.Id == id);
     }
 

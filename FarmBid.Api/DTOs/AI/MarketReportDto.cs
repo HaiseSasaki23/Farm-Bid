@@ -11,5 +11,9 @@ public class MarketReportDto
 
     public string? ModelName { get; set; }
 
+    public DateTime PeriodStart { get; set; }
+
+    public DateTime PeriodEnd { get; set; }
+
     public DateTime GeneratedAt { get; set; }
 }

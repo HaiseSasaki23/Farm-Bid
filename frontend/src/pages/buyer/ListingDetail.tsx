@@ -27,6 +27,7 @@ export function ListingDetail() {
   const [errors, setErrors] = useState<{ amount?: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(0);
 
   const listing = q.data?.listing;
   useEffect(() => {
@@ -39,6 +40,7 @@ export function ListingDetail() {
 
   const myBids = q.data.mine;
   const allBids = q.data.all;
+  const images = listing.imagePaths?.length ? listing.imagePaths : (listing.imagePath ? [listing.imagePath] : []);
   const topBid = allBids.find((b) => b.status === 'Pending' || b.status === 'Accepted');
   const open = listing.status === 'Available';
   const total = Number(amount) * listing.quantity;
@@ -73,7 +75,7 @@ export function ListingDetail() {
       <Back />
       <div className="split-wide">
         <div className="stack-lg">
-          <CropArt name={listing.cropName} src={listing.imagePath} size="lg" />
+          {images.length ? <><div className="crop-art lg"><img src={images[Math.min(selectedImage, images.length - 1)]} alt={`${listing.cropName} photo ${selectedImage + 1}`} /></div>{images.length > 1 && <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>{images.map((image, index) => <button key={image.slice(0, 20) + index} type="button" onClick={() => setSelectedImage(index)} style={{ border: index === selectedImage ? '3px solid var(--leaf)' : '2px solid var(--line)', borderRadius: 10, padding: 0, overflow: 'hidden', cursor: 'pointer' }}><img src={image} alt={`${listing.cropName} thumbnail ${index + 1}`} style={{ display: 'block', width: 74, height: 58, objectFit: 'cover' }} /></button>)}</div>}</> : <CropArt name={listing.cropName} size="lg" />}
           <section className="card card-pad stack">
             <div className="spread" style={{ alignItems: 'flex-start' }}>
               <div>

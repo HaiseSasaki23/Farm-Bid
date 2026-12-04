@@ -29,12 +29,20 @@ public class AIReportService
 
     public async Task<MarketReportDto> GenerateOverallReportAsync(
         long userId,
+        bool isOverall = true,
         DateTime? requestedStartDate = null,
         DateTime? requestedEndDate = null,
         CancellationToken cancellationToken = default)
     {
-        var startDate = requestedStartDate?.Date;
-        var endDate = requestedEndDate?.Date;
+        // Date-only values from the browser deserialize as Kind=Unspecified.
+        // PostgreSQL timestamptz requires UTC values, so normalize them before
+        // using them in EF queries and before persisting the report period.
+        var startDate = requestedStartDate.HasValue
+            ? DateTime.SpecifyKind(requestedStartDate.Value.Date, DateTimeKind.Utc)
+            : (DateTime?)null;
+        var endDate = requestedEndDate.HasValue
+            ? DateTime.SpecifyKind(requestedEndDate.Value.Date, DateTimeKind.Utc)
+            : (DateTime?)null;
         if (startDate.HasValue && endDate.HasValue && endDate < startDate)
             throw new ArgumentException("The report end date cannot be before the start date.");
 
@@ -129,7 +137,7 @@ public class AIReportService
         var report = new AiMarketReport
         {
             GeneratedBy = userId,
-            ReportType = "Overall Market Report",
+            ReportType = isOverall ? "Overall Market Report" : "Custom Period Market Report",
             PeriodStart = periodStart,
             PeriodEnd = periodEnd,
             ReportContent = reportContent,
@@ -148,6 +156,8 @@ public class AIReportService
             ReportType = report.ReportType,
             ReportContent = report.ReportContent,
             ModelName = report.ModelName,
+            PeriodStart = report.PeriodStart,
+            PeriodEnd = report.PeriodEnd,
             GeneratedAt = report.GeneratedAt
         };
     }

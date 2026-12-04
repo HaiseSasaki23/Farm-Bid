@@ -273,7 +273,7 @@ public class FarmBidDbContext : DbContext
 
             entity.Property(i => i.ImageUrl)
                 .HasColumnName("image_url")
-                .HasMaxLength(500)
+                .HasColumnType("text")
                 .IsRequired();
 
             entity.Property(i => i.UploadedAt)

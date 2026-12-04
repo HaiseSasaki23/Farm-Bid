@@ -23,6 +23,7 @@ type ApiListing = {
   status: string;
   farmer?: { id: number; fullName: string };
   crop?: { id: number; cropName: string };
+  imageUrls?: string[];
 };
 
 type Crop = {
@@ -72,6 +73,8 @@ function mapListing(value: ApiListing): ListingView {
     description: value.description,
     status: status(value.status),
     createdAt: value.createdAt,
+    imagePaths: value.imageUrls ?? [],
+    imagePath: value.imageUrls?.[0],
     farmer: {
       userId: value.farmer?.id ?? value.farmerId,
       fullName: value.farmer?.fullName ?? 'Farmer',
@@ -268,6 +271,7 @@ export const harvestService = {
       bidDeadline: new Date(
         Date.now() + 7 * 86_400_000
       ).toISOString(),
+      imageUrls: input.imagePaths ?? [],
     };
 
     return mapListing(
@@ -298,6 +302,7 @@ export const harvestService = {
         bidDeadline: new Date(
           Date.now() + 7 * 86_400_000
         ).toISOString(),
+        imageUrls: input.imagePaths ?? [],
       }),
     });
   },

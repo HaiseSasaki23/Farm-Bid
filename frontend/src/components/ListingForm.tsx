@@ -87,6 +87,7 @@ export function ListingForm({
     startingPrice: initial ? String(initial.startingPrice) : '',
     description: initial?.description ?? '',
     imagePath: initial?.imagePath,
+    imagePaths: initial?.imagePaths ?? (initial?.imagePath ? [initial.imagePath] : []),
   });
 
   const [errors, setErrors] = useState<Errors>({});
@@ -188,6 +189,8 @@ export function ListingForm({
 
     const input: ListingInput = {
       ...v,
+      imagePath: v.imagePaths[0],
+      imagePaths: v.imagePaths,
       categoryId: Number(categoryId),
       cropName: needsVariety
         ? selectedVariety?.cropName ?? ''
@@ -204,13 +207,15 @@ export function ListingForm({
     }
   };
 
-  const pick = async (file?: File) => {
-    if (!file) return;
+  const pick = async (files?: FileList | null) => {
+    if (!files?.length) return;
 
     setPhotoError(null);
 
     try {
-      set('imagePath', await readImage(file));
+      const selected = Array.from(files).slice(0, 8);
+      const images = await Promise.all(selected.map((file) => readImage(file)));
+      setV((previous) => ({ ...previous, imagePaths: [...previous.imagePaths, ...images].slice(0, 8), imagePath: images[0] ?? previous.imagePath }));
     } catch (e) {
       setPhotoError(
         e instanceof Error
@@ -523,18 +528,7 @@ export function ListingForm({
           <label>Product photo</label>
 
           <div className="row">
-            {v.imagePath ? (
-              <div
-                style={{ width: 120 }}
-                className="crop-art sm"
-              >
-                <img
-                  src={v.imagePath}
-                  alt="Selected product"
-                  style={{ width: 120, height: 52 }}
-                />
-              </div>
-            ) : null}
+            {v.imagePaths.map((image, index) => <div key={`${image.slice(0, 20)}-${index}`} style={{ width: 82, position: 'relative' }} className="crop-art sm"><img src={image} alt={`Selected product ${index + 1}`} style={{ width: 82, height: 52 }} /><button type="button" className="btn ghost sm" style={{ position: 'absolute', right: 0, top: 0, padding: 2 }} onClick={() => setV((previous) => { const imagePaths = previous.imagePaths.filter((_, i) => i !== index); return { ...previous, imagePaths, imagePath: imagePaths[0] }; })}><Trash2 size={12} /></button></div>)}
 
             <label
               className="btn secondary sm"
@@ -542,25 +536,17 @@ export function ListingForm({
             >
               <ImagePlus size={16} />
 
-              {v.imagePath ? 'Change photo' : 'Add photo'}
+              {v.imagePaths.length ? 'Add more photos' : 'Add photos'}
 
               <input
                 type="file"
                 accept="image/*"
                 className="sr-only"
-                onChange={(e) => pick(e.target.files?.[0])}
+                multiple
+                onChange={(e) => pick(e.target.files)}
               />
             </label>
 
-            {v.imagePath && (
-              <button
-                type="button"
-                className="btn ghost sm"
-                onClick={() => set('imagePath', undefined)}
-              >
-                <Trash2 size={16} /> Remove
-              </button>
-            )}
           </div>
 
           {photoError && (
