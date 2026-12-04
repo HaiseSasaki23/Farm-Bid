@@ -1,20 +1,24 @@
-# 🌾 FarmBid
-### From Farm to Market. A Smarter Way to Trade.
+\<!-- FARM BID README HEADER -->
 
-<p align="center">
-  <strong>Agricultural Marketplace and Bidding Platform</strong>
-</p>
+\<p align="center">   \<img src="docs/images/farmbid-banner.png" alt="FarmBid - From Farm to Market" width="100%"> \</p>
 
-<p align="center">
-  Connecting farmers directly with buyers through a digital marketplace.
-</p>
+\<h2 align="center">Agricultural Marketplace and Bidding Platform\</h2>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Project-FarmBid-315C3B?style=for-the-badge&logo=leaf&logoColor=white" alt="FarmBid"/>
-  <img src="https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React"/>
-  <img src="https://img.shields.io/badge/Backend-ASP.NET%20Core-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt="ASP.NET Core"/>
-  <img src="https://img.shields.io/badge/Database-Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase"/>
-</p>
+\<p align="center">
+&#x20; Connecting farmers directly with buyers through a digital marketplace.
+\</p>
+
+\<p align="center">
+&#x20; \<img src="[https://img.shields.io/badge/PROJECT-FARMBID-315C3B?style=for-the-badge](https://img.shields.io/badge/PROJECT-FARMBID-315C3B?style=for-the-badge)" alt="FarmBid">
+&#x20; \<img src="[https://img.shields.io/badge/FRONTEND-REACT-61DAFB?style=for-the-badge&logo=react&logoColor=black](https://img.shields.io/badge/FRONTEND-REACT-61DAFB?style=for-the-badge\&logo=react\&logoColor=black)" alt="React">
+&#x20; \<img src="[https://img.shields.io/badge/BACKEND-ASP.NET%20CORE-512BD4?style=for-the-badge&logo=dotnet&logoColor=white](https://img.shields.io/badge/BACKEND-ASP.NET%20CORE-512BD4?style=for-the-badge\&logo=dotnet\&logoColor=white)" alt="ASP.NET Core">
+&#x20; \<img src="[https://img.shields.io/badge/DATABASE-SUPABASE-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white](https://img.shields.io/badge/DATABASE-SUPABASE-3FCF8E?style=for-the-badge\&logo=supabase\&logoColor=white)" alt="Supabase">
+\</p>
+
+---
+
+## 🌱 About FarmBid
+
 
 ---
 
