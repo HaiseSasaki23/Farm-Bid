@@ -1,24 +1,12 @@
-\<!-- FARM BID README HEADER -->
+\<p align="center">   \<img src="docs/images/farmbid-banner.png" width="100%" alt="FarmBid - From Farm to Market"/> \</p>
 
-\<p align="center">   \<img src="docs/images/farmbid-banner.png" alt="FarmBid - From Farm to Market" width="100%"> \</p>
+\<p align="center">   \<em>A web-based agricultural marketplace and bidding platform\</em>\<br/>   \<strong>Connecting Farmers. Empowering Buyers. Growing Opportunities.\</strong> \</p>
 
-\<h2 align="center">Agricultural Marketplace and Bidding Platform\</h2>
+\<p align="center">   \<img src="[https://img.shields.io/badge/REACT-61DAFB?style=for-the-badge&logo=react&logoColor=black](https://img.shields.io/badge/REACT-61DAFB?style=for-the-badge\&logo=react\&logoColor=black)"/>   \<img src="[https://img.shields.io/badge/TYPESCRIPT-3178C6?style=for-the-badge&logo=typescript&logoColor=white](https://img.shields.io/badge/TYPESCRIPT-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)"/>   \<img src="[https://img.shields.io/badge/ASP.NET_CORE-512BD4?style=for-the-badge&logo=dotnet&logoColor=white](https://img.shields.io/badge/ASP.NET_CORE-512BD4?style=for-the-badge\&logo=dotnet\&logoColor=white)"/>   \<img src="[https://img.shields.io/badge/SUPABASE-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white](https://img.shields.io/badge/SUPABASE-3FCF8E?style=for-the-badge\&logo=supabase\&logoColor=white)"/>   \<img src="[https://img.shields.io/badge/POSTGRESQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white](https://img.shields.io/badge/POSTGRESQL-4169E1?style=for-the-badge\&logo=postgresql\&logoColor=white)"/> \</p>
 
-\<p align="center">
-&#x20; Connecting farmers directly with buyers through a digital marketplace.
-\</p>
+\<p align="center">   \<img src="[https://img.shields.io/badge/Authentication-315C3B?style=flat-square](https://img.shields.io/badge/Authentication-315C3B?style=flat-square)"/>   \<img src="[https://img.shields.io/badge/Harvest_Listings-315C3B?style=flat-square](https://img.shields.io/badge/Harvest_Listings-315C3B?style=flat-square)"/>   \<img src="[https://img.shields.io/badge/Bidding_System-315C3B?style=flat-square](https://img.shields.io/badge/Bidding_System-315C3B?style=flat-square)"/>   \<img src="[https://img.shields.io/badge/Crop_Management-315C3B?style=flat-square](https://img.shields.io/badge/Crop_Management-315C3B?style=flat-square)"/>   \<img src="[https://img.shields.io/badge/AI_Integration-315C3B?style=flat-square](https://img.shields.io/badge/AI_Integration-315C3B?style=flat-square)"/>   \<img src="[https://img.shields.io/badge/Transactions-315C3B?style=flat-square](https://img.shields.io/badge/Transactions-315C3B?style=flat-square)"/> \</p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/PROJECT-FARMBID-315C3B?style=for-the-badge](https://img.shields.io/badge/PROJECT-FARMBID-315C3B?style=for-the-badge)" alt="FarmBid">
-&#x20; \<img src="[https://img.shields.io/badge/FRONTEND-REACT-61DAFB?style=for-the-badge&logo=react&logoColor=black](https://img.shields.io/badge/FRONTEND-REACT-61DAFB?style=for-the-badge\&logo=react\&logoColor=black)" alt="React">
-&#x20; \<img src="[https://img.shields.io/badge/BACKEND-ASP.NET%20CORE-512BD4?style=for-the-badge&logo=dotnet&logoColor=white](https://img.shields.io/badge/BACKEND-ASP.NET%20CORE-512BD4?style=for-the-badge\&logo=dotnet\&logoColor=white)" alt="ASP.NET Core">
-&#x20; \<img src="[https://img.shields.io/badge/DATABASE-SUPABASE-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white](https://img.shields.io/badge/DATABASE-SUPABASE-3FCF8E?style=for-the-badge\&logo=supabase\&logoColor=white)" alt="Supabase">
-\</p>
-
----
-
-## 🌱 About FarmBid
-
+\<p align="center">   \<a href="#about">About\</a> \&nbsp; · \&nbsp;   \<a href="#features">Features\</a> \&nbsp; · \&nbsp;   \<a href="#technology-stack">Tech Stack\</a> \&nbsp; · \&nbsp;   \<a href="#system-architecture">System Design\</a> \&nbsp; · \&nbsp;   \<a href="#screenshots">Screenshots\</a> \&nbsp; · \&nbsp;   \<a href="#installation">Run It\</a> \&nbsp; · \&nbsp;   \<a href="#team">Team\</a> \</p>
 
 ---
 
