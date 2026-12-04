@@ -269,9 +269,9 @@ Suggested sections:
 
 | Team Member | Role | Responsibilities |
 |---|---|---|
-| [Member 1] | Backend Developer | Backend API and database integration |
-| [Member 2] | Frontend Developer | UI implementation and frontend integration |
-| [Member 3] | AI Developer | AI-related features and integration |
+| [Mendoza, Ken Frankie G.] | Frontend Developer | UI implementation and frontend integration |
+| [Lance Kert O. Mendoza] | Backend Developer | Backend API and database integration |
+| [Baes, Gian Louie D.] | AI Developer | AI-related features and integration |
 
 ## 📌 Project Information
 
