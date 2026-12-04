@@ -16,11 +16,12 @@ import { Browse } from './pages/buyer/Browse';
 import { ListingDetail } from './pages/buyer/ListingDetail';
 import { MyBids } from './pages/buyer/MyBids';
 import { Insights } from './pages/farmer/Insights';
+import { Landing } from './pages/Landing';
 
 function Home() {
   const { user, ready } = useAuth();
   if (!ready) return <Loading />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Landing />;
   return <Navigate to={user.role === 'Farmer' ? '/farmer' : '/buyer'} replace />;
 }
 

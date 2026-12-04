@@ -13,6 +13,49 @@ function inlineReport(text: string) {
     : <span key={index}>{part}</span>);
 }
 
+function renderReportLines(lines: string[]) {
+  const nodes = [];
+  const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
+  for (let index = 0; index < lines.length; index += 1) {
+    const value = lines[index].trim();
+    if (!value) { nodes.push(<div key={index} style={{ height: 6 }} />); continue; }
+    const next = lines[index + 1]?.trim() ?? '';
+    if (value.includes('|') && /^\|?\s*:?-{2,}/.test(next)) {
+      const headers = cells(value);
+      const rows: string[][] = [];
+      index += 2;
+      while (index < lines.length && lines[index].trim().includes('|')) {
+        rows.push(cells(lines[index]));
+        index += 1;
+      }
+      index -= 1;
+      nodes.push(<div key={`table-${index}`} className="table-wrap" style={{ margin: '14px 0' }}><table className="table compact"><thead><tr>{headers.map((header, cellIndex) => <th key={cellIndex}>{inlineReport(header)}</th>)}</tr></thead><tbody>{rows.map((row, rowIndex) => <tr key={rowIndex}>{headers.map((_, cellIndex) => <td key={cellIndex} className={cellIndex > 1 ? 'num' : undefined}>{inlineReport(row[cellIndex] ?? '—')}</td>)}</tr>)}</tbody></table></div>);
+      continue;
+    }
+    if (/^Crop\s+Completed Sales.*Bids/i.test(value)) {
+      const rowPattern = /^(.+?)\s+\[([^\]]+)\]\s+\((.+)\)$/;
+      const cropRows: string[][] = [];
+      let rowIndex = index + 1;
+      while (rowIndex < lines.length) {
+        const match = lines[rowIndex].trim().match(rowPattern);
+        if (!match) break;
+        cropRows.push([match[1], match[2], match[3]]);
+        rowIndex += 1;
+      }
+      if (cropRows.length) {
+        nodes.push(<div key={`crop-table-${index}`} className="table-wrap" style={{ margin: '14px 0' }}><table className="table compact"><thead><tr><th>Crop</th><th>Completed sales</th><th>Activity</th></tr></thead><tbody>{cropRows.map((row, rowIndex) => <tr key={rowIndex}><td><strong>{row[0]}</strong></td><td className="num">{inlineReport(row[1])}</td><td>{inlineReport(row[2])}</td></tr>)}</tbody></table></div>);
+        index = rowIndex - 1;
+        continue;
+      }
+    }
+    const subheading = value.match(/^#{1,3}\s+(.+)$/);
+    if (subheading) nodes.push(<h4 key={index} style={{ margin: '12px 0 6px' }}>{inlineReport(subheading[1])}</h4>);
+    else if (/^[-*]\s+/.test(value)) nodes.push(<div key={index} style={{ display: 'flex', gap: 9, margin: '5px 0' }}><span style={{ color: 'var(--leaf)', fontWeight: 800 }}>•</span><span>{inlineReport(value.replace(/^[-*]\s+/, ''))}</span></div>);
+    else nodes.push(<p key={index} style={{ margin: '7px 0' }}>{inlineReport(value)}</p>);
+  }
+  return nodes;
+}
+
 function ReportContent({ content }: { content: string }) {
   const sections: { title: string; lines: string[] }[] = [];
   let current: { title: string; lines: string[] } = { title: 'Overview', lines: [] };
@@ -28,14 +71,7 @@ function ReportContent({ content }: { content: string }) {
   return <div className="report-body" style={{ display: 'grid', gap: 14 }}>
     {sections.map((section, sectionIndex) => <article key={`${section.title}-${sectionIndex}`} className="card" style={{ padding: '18px 20px', background: 'var(--paper)' }}>
       <div className="row" style={{ gap: 10, marginBottom: 8 }}><span style={{ display: 'grid', placeItems: 'center', width: 30, height: 30, borderRadius: 10, background: 'var(--mango)', color: '#fff', fontWeight: 800 }}>{sectionIndex + 1}</span><h3 style={{ color: 'var(--ink)' }}>{section.title}</h3></div>
-      <div style={{ lineHeight: 1.7 }}>{section.lines.map((line, index) => {
-        const value = line.trim();
-        if (!value) return <div key={index} style={{ height: 6 }} />;
-        const subheading = value.match(/^#{1,3}\s+(.+)$/);
-        if (subheading) return <h4 key={index} style={{ margin: '12px 0 6px' }}>{inlineReport(subheading[1])}</h4>;
-        if (/^[-*]\s+/.test(value)) return <div key={index} style={{ display: 'flex', gap: 9, margin: '5px 0' }}><span style={{ color: 'var(--leaf)', fontWeight: 800 }}>•</span><span>{inlineReport(value.replace(/^[-*]\s+/, ''))}</span></div>;
-        return <p key={index} style={{ margin: '7px 0' }}>{inlineReport(value)}</p>;
-      })}</div>
+      <div style={{ lineHeight: 1.7 }}>{renderReportLines(section.lines)}</div>
     </article>)}
   </div>;
 }
