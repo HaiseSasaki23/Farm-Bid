@@ -10,6 +10,8 @@ public class Crop
 
     public string? Description { get; set; }
 
+    public bool IsArchived { get; set; }
+
     public CropCategory? Category { get; set; }
 
     public ICollection<HarvestingListing> HarvestingListings { get; set; }

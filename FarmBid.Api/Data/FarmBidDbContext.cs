@@ -109,6 +109,8 @@ public class FarmBidDbContext : DbContext
 
             entity.Property(c => c.Description)
                 .HasColumnName("description");
+
+            entity.Property(c => c.IsArchived).HasDefaultValue(false);
         });
 
         // CROP
@@ -131,6 +133,8 @@ public class FarmBidDbContext : DbContext
 
             entity.Property(c => c.Description)
                 .HasColumnName("description");
+
+            entity.Property(c => c.IsArchived).HasDefaultValue(false);
 
             entity.HasOne(c => c.Category)
                 .WithMany(category => category.Crops)

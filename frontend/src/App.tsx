@@ -17,12 +17,13 @@ import { ListingDetail } from './pages/buyer/ListingDetail';
 import { MyBids } from './pages/buyer/MyBids';
 import { Insights } from './pages/farmer/Insights';
 import { Landing } from './pages/Landing';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
 
 function Home() {
   const { user, ready } = useAuth();
   if (!ready) return <Loading />;
   if (!user) return <Landing />;
-  return <Navigate to={user.role === 'Farmer' ? '/farmer' : '/buyer'} replace />;
+  return <Navigate to={user.role === 'Farmer' ? '/farmer' : user.role === 'Admin' ? '/admin' : '/buyer'} replace />;
 }
 
 export function App() {
@@ -50,6 +51,10 @@ export function App() {
         <Route path="insights" element={<Insights />} />
         <Route path="transactions" element={<Transactions role="Buyer" />} />
         <Route path="notifications" element={<Notifications />} />
+      </Route>
+
+      <Route path="/admin" element={<AppShell role="Admin" />}>
+        <Route index element={<AdminDashboard />} />
       </Route>
 
       <Route

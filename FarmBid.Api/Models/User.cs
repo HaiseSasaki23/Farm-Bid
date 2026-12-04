@@ -37,7 +37,8 @@ public class User
 public enum UserRole
 {
     Farmer,
-    Buyer
+    Buyer,
+    Admin
 }
 
 public enum AccountStatus

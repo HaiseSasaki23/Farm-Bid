@@ -1,6 +1,6 @@
 // Domain types. Field names follow the class diagram (camelCased).
 
-export type Role = 'Farmer' | 'Buyer';
+export type Role = 'Farmer' | 'Buyer' | 'Admin';
 
 export interface User {
   userId: number;
