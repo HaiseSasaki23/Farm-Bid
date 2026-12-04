@@ -308,9 +308,9 @@ Meet the developers behind FarmBid.
 
 | Developer | Role |
 |:---:|:---:
-| [Ken Frankie G. Mendoza](GITHUB_PROFILE_OR_REPOSITORY_LINK) | Frontend Developer |
-| [Lance Kert O. Mendoza](GITHUB_PROFILE_OR_REPOSITORY_LINK) | Backend Developer |
-| [Gian Louie D. Baes](GITHUB_PROFILE_OR_REPOSITORY_LINK) | AI Developer |
+| [Ken Frankie G. Mendoza](https://github.com/Kenfrannn) | Frontend Developer |
+| [Lance Kert O. Mendoza](https://github.com/sleepingPotato17) | Backend Developer |
+| [Gian Louie D. Baes](https://github.com/HaiseSasaki23) | AI Developer |
 
 
 ## 📌 Project Information
