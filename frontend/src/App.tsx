@@ -5,6 +5,7 @@ import { Empty, Loading } from './components/ui';
 import { SearchX } from 'lucide-react';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
+import { VerifyEmail } from './pages/VerifyEmail';
 import { Notifications } from './pages/Notifications';
 import { Transactions } from './pages/Transactions';
 import { FarmerDashboard } from './pages/farmer/FarmerDashboard';
@@ -15,11 +16,12 @@ import { Browse } from './pages/buyer/Browse';
 import { ListingDetail } from './pages/buyer/ListingDetail';
 import { MyBids } from './pages/buyer/MyBids';
 import { Insights } from './pages/farmer/Insights';
+import { Landing } from './pages/Landing';
 
 function Home() {
   const { user, ready } = useAuth();
   if (!ready) return <Loading />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Landing />;
   return <Navigate to={user.role === 'Farmer' ? '/farmer' : '/buyer'} replace />;
 }
 
@@ -29,6 +31,7 @@ export function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
 
       <Route path="/farmer" element={<AppShell role="Farmer" />}>
         <Route index element={<FarmerDashboard />} />
@@ -44,6 +47,7 @@ export function App() {
         <Route path="browse" element={<Browse />} />
         <Route path="listings/:id" element={<ListingDetail />} />
         <Route path="bids" element={<MyBids />} />
+        <Route path="insights" element={<Insights />} />
         <Route path="transactions" element={<Transactions role="Buyer" />} />
         <Route path="notifications" element={<Notifications />} />
       </Route>

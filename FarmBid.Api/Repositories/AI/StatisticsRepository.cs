@@ -14,25 +14,30 @@ public class StatisticsRepository
         _context = context;
     }
 
-    public async Task<MarketOverviewDto> GetMarketOverviewAsync()
+    public async Task<MarketOverviewDto> GetMarketOverviewAsync(DateTime? startDate = null, DateTime? endDate = null)
     {
-        var activeListings = await _context.HarvestingListings
-            .AsNoTracking()
+        var listings = _context.HarvestingListings.AsNoTracking();
+        if (startDate.HasValue) listings = listings.Where(l => l.CreatedAt >= startDate.Value);
+        if (endDate.HasValue) listings = listings.Where(l => l.CreatedAt < endDate.Value.AddDays(1));
+
+        var activeListings = await listings
             .Where(l => l.Status == "Active")
             .CountAsync();
 
-        var totalListedQuantity = await _context.HarvestingListings
-            .AsNoTracking()
+        var totalListedQuantity = await listings
             .Where(l => l.Status == "Active")
             .SumAsync(l => (decimal?)l.Quantity) ?? 0m;
 
-        var totalBids = await _context.Bids
-            .AsNoTracking()
+        var bids = _context.Bids.AsNoTracking();
+        if (startDate.HasValue) bids = bids.Where(b => b.CreatedAt >= startDate.Value);
+        if (endDate.HasValue) bids = bids.Where(b => b.CreatedAt < endDate.Value.AddDays(1));
+        var totalBids = await bids
             .CountAsync();
 
-        var completedTransactionsQuery = _context.Transactions
-            .AsNoTracking()
+        var completedTransactionsQuery = _context.Transactions.AsNoTracking()
             .Where(t => t.TransactionStatus == "Completed");
+        if (startDate.HasValue) completedTransactionsQuery = completedTransactionsQuery.Where(t => t.CreatedAt >= startDate.Value);
+        if (endDate.HasValue) completedTransactionsQuery = completedTransactionsQuery.Where(t => t.CreatedAt < endDate.Value.AddDays(1));
 
         var completedTransactions = await completedTransactionsQuery
             .CountAsync();
@@ -49,38 +54,30 @@ public class StatisticsRepository
             TotalSalesValue = totalSalesValue
         };
     }
-    public async Task<List<CropPerformanceDto>> GetCropPerformanceAsync()
+    public async Task<List<CropPerformanceDto>> GetCropPerformanceAsync(DateTime? startDate = null, DateTime? endDate = null)
     {
-        var cropPerformance = await _context.Crops
-            .AsNoTracking()
-            .Select(c => new CropPerformanceDto
+        var listings = _context.HarvestingListings.AsNoTracking();
+        if (startDate.HasValue) listings = listings.Where(l => l.CreatedAt >= startDate.Value);
+        if (endDate.HasValue) listings = listings.Where(l => l.CreatedAt < endDate.Value.AddDays(1));
+        var cropPerformance = await listings
+            .GroupBy(l => new { l.Crop!.CategoryId, CategoryName = l.Crop.Category!.CategoryName, l.Crop.CropName })
+            .Select(g => new CropPerformanceDto
             {
-                CropName = c.CropName,
+                CategoryId = g.Key.CategoryId,
+                CategoryName = g.Key.CategoryName,
+                CropName = g.Key.CropName,
 
-                TotalListings = c.HarvestingListings.Count(),
+                TotalListings = g.Count(),
 
-                ActiveListings = c.HarvestingListings
-                    .Count(l => l.Status == "Active"),
+                ActiveListings = g.Count(l => l.Status == "Active"),
 
-                TotalQuantityListedKg = c.HarvestingListings
-                    .Sum(l => (decimal?)l.Quantity) ?? 0m,
+                TotalQuantityListedKg = g.Sum(l => (decimal?)l.Quantity) ?? 0m,
 
-                TotalBids = c.HarvestingListings
-                    .SelectMany(l => l.Bids)
-                    .Count(),
+                TotalBids = g.SelectMany(l => l.Bids).Count(),
 
-                CompletedTransactions = c.HarvestingListings
-                    .SelectMany(l => l.Bids)
-                    .Count(b =>
-                        b.Transaction != null &&
-                        b.Transaction.TransactionStatus == "Completed"),
+                CompletedTransactions = g.SelectMany(l => l.Bids).Count(b => b.Transaction != null && b.Transaction.TransactionStatus == "Completed"),
 
-                TotalSalesValue = c.HarvestingListings
-                    .SelectMany(l => l.Bids)
-                    .Where(b =>
-                        b.Transaction != null &&
-                        b.Transaction.TransactionStatus == "Completed")
-                    .Sum(b => (decimal?)b.Transaction!.TotalAmount) ?? 0m
+                TotalSalesValue = g.SelectMany(l => l.Bids).Where(b => b.Transaction != null && b.Transaction.TransactionStatus == "Completed").Sum(b => (decimal?)b.Transaction!.TotalAmount) ?? 0m
             })
             .ToListAsync();
 
@@ -89,21 +86,25 @@ public class StatisticsRepository
             .ToList();
     }
 
-    public async Task<List<PriceTrendDto>> GetPriceTrendsAsync()
+    public async Task<List<PriceTrendDto>> GetPriceTrendsAsync(DateTime? startDate = null, DateTime? endDate = null)
     {
-        var priceTrends = await _context.HarvestingListings
-            .AsNoTracking()
+        var listings = _context.HarvestingListings.AsNoTracking();
+        if (startDate.HasValue) listings = listings.Where(l => l.CreatedAt >= startDate.Value);
+        if (endDate.HasValue) listings = listings.Where(l => l.CreatedAt < endDate.Value.AddDays(1));
+        var priceTrends = await listings
             .GroupBy(l => new
             {
+                l.Crop!.CategoryId,
+                CategoryName = l.Crop.Category!.CategoryName,
                 l.Crop!.CropName,
-                l.CreatedAt.Year,
-                l.CreatedAt.Month
+                Date = l.CreatedAt.Date
             })
             .Select(g => new PriceTrendDto
             {
+                CategoryId = g.Key.CategoryId,
+                CategoryName = g.Key.CategoryName,
                 CropName = g.Key.CropName,
-                Year = g.Key.Year,
-                Month = g.Key.Month,
+                Date = g.Key.Date,
 
                 AverageStartingPrice = g.Average(l => l.StartingPrice),
 
@@ -113,8 +114,7 @@ public class StatisticsRepository
 
                 TotalListings = g.Count()
             })
-            .OrderBy(t => t.Year)
-            .ThenBy(t => t.Month)
+            .OrderBy(t => t.Date)
             .ThenBy(t => t.CropName)
             .ToListAsync();
 
@@ -125,15 +125,9 @@ public class StatisticsRepository
     {
         var farmerPerformance = await _context.HarvestingListings
             .AsNoTracking()
-            .GroupBy(l => new
-            {
-                l.FarmerId,
-                FarmerName = l.Farmer!.FullName
-            })
+            .GroupBy(l => l.FarmerId)
             .Select(g => new FarmerPerformanceDto
             {
-                FarmerName = g.Key.FarmerName,
-
                 TotalListings = g.Count(),
 
                 ActiveListings = g.Count(l => l.Status == "Active"),
@@ -162,5 +156,28 @@ public class StatisticsRepository
             .ToListAsync();
 
         return farmerPerformance;
+    }
+
+    public async Task<FarmerOwnPerformanceDto> GetOwnFarmerPerformanceAsync(long farmerId)
+    {
+        var performance = await _context.HarvestingListings
+            .AsNoTracking()
+            .Where(l => l.FarmerId == farmerId)
+            .GroupBy(l => l.FarmerId)
+            .Select(g => new FarmerOwnPerformanceDto
+            {
+                TotalListings = g.Count(),
+                ActiveListings = g.Count(l => l.Status == "Active"),
+                TotalQuantityListedKg = g.Sum(l => l.Quantity),
+                TotalBidsReceived = g.SelectMany(l => l.Bids).Count(),
+                CompletedTransactions = g.SelectMany(l => l.Bids)
+                    .Count(b => b.Transaction != null && b.Transaction.TransactionStatus == "Completed"),
+                TotalSalesValue = g.SelectMany(l => l.Bids)
+                    .Where(b => b.Transaction != null && b.Transaction.TransactionStatus == "Completed")
+                    .Sum(b => (decimal?)b.Transaction!.TotalAmount) ?? 0m
+            })
+            .SingleOrDefaultAsync();
+
+        return performance ?? new FarmerOwnPerformanceDto();
     }
 }

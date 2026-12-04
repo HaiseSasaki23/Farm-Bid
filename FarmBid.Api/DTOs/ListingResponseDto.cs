@@ -20,6 +20,8 @@ public class ListingResponseDto
     public DateTime CreatedAt { get; set; }
     public string Status { get; set; } = string.Empty;
 
+    public List<string> ImageUrls { get; set; } = new();
+
     public FarmerSummaryDto? Farmer { get; set; }
     public CropSummaryDto? Crop { get; set; }
 }

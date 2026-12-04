@@ -9,33 +9,38 @@ using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.OpenApi;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ==========================================
-// DATABASE CONNECTION
-// ==========================================
 
+// DATABASE CONNECTION
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Database connection string is missing.");
 
 builder.Services.AddDbContext<FarmBidDbContext>(options =>
-    options.UseMySql(
-        connectionString,
-        ServerVersion.AutoDetect(connectionString)
-    )
+    options.UseNpgsql(connectionString)
 );
 
-// ==========================================
+
 // CONTROLLERS
-// ==========================================
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-builder.Services.AddControllers();
+// The Vite client runs on a different local origin during development. Keep
+// browser access explicit instead of relying on a frontend proxy or disabling
+// CORS globally.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FarmBidClient", policy =>
+        policy.WithOrigins("http://localhost:5173", "https://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 
-// ==========================================
+
 // AUTHENTICATION SERVICES
-// ==========================================
-
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<EmailService>();
@@ -51,10 +56,8 @@ builder.Services.AddScoped<MarketInsightsService>();
 
 builder.Services.AddScoped<AIReportService>();
 
-// ==========================================
-// JWT AUTHENTICATION
-// ==========================================
 
+// JWT AUTHENTICATION
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("JWT key is missing.");
 
@@ -96,10 +99,8 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// ==========================================
-// SWAGGER WITH BEARER AUTHENTICATION
-// ==========================================
 
+// SWAGGER WITH BEARER AUTHENTICATION
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
@@ -129,11 +130,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 
-// ==========================================
-// GEMINI AI SERVICE
-// PRESERVED FOR AI TEAMMATE
-// ==========================================
 
+// GEMINI AI SERVICE
 builder.Services.AddHttpClient<GeminiService>(client =>
 {
     client.BaseAddress = new Uri(
@@ -142,35 +140,33 @@ builder.Services.AddHttpClient<GeminiService>(client =>
     client.Timeout = TimeSpan.FromMinutes(3);
 });
 
-// ==========================================
-// BUILD APPLICATION
-// ==========================================
 
+// BUILD APPLICATION
 var app = builder.Build();
 
-// ==========================================
-// SWAGGER
-// ==========================================
 
+// SWAGGER
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// ==========================================
-// MIDDLEWARE
-// ==========================================
 
-app.UseHttpsRedirection();
+// The HTTP launch profile is intentionally used by the Vite development
+// server. Redirect only when an HTTPS endpoint is actually configured.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
+app.UseCors("FarmBidClient");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-// ==========================================
-// MAP CONTROLLERS
-// ==========================================
 
+// MAP CONTROLLERS
 app.MapControllers();
 
 app.Run();

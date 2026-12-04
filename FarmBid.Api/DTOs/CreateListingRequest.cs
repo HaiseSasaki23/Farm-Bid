@@ -33,4 +33,6 @@ public class CreateListingRequest
 
     [Range(typeof(long), "1", "9223372036854775807")]
     public long CropId { get; set; }
+
+    public List<string> ImageUrls { get; set; } = new();
 }

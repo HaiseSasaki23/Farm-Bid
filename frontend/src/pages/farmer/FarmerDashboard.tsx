@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Banknote, CircleCheck, Gavel, Plus, Sparkles, Sprout } from 'lucide-react';
-import { bidService, harvestService, transactionService } from '../../api';
+import { Banknote, CircleCheck, Gavel, Plus, Sprout } from 'lucide-react';
+import { bidService, harvestService, transactionService } from '../../services';
 import { useAuth } from '../../context/AuthContext';
 import { useQuery } from '../../hooks/useQuery';
 import { num, peso, timeAgo } from '../../lib/format';
@@ -27,7 +27,6 @@ export function FarmerDashboard() {
   const pending = bids.filter((b) => b.status === 'Pending');
   const accepted = bids.filter((b) => b.status === 'Accepted');
   const sales = txs.filter((t) => t.status === 'Completed').reduce((s, t) => s + t.totalAmount, 0);
-  const busiest = [...active].sort((a, b) => b.bidCount - a.bidCount)[0];
   const firstName = user?.fullName.split(' ')[0];
 
   return (
@@ -46,16 +45,6 @@ export function FarmerDashboard() {
           <Stat art="deal" label="Accepted bids" icon={<CircleCheck size={16} />} value={accepted.length} sub={`${txs.filter((t) => t.status === 'Pending').length} waiting to complete`} />
           <Stat art="coins" label="Completed sales" icon={<Banknote size={16} />} value={sales} format={peso} sub={`${txs.filter((t) => t.status === 'Completed').length} sales`} />
         </div>
-
-        {busiest && busiest.bidCount > 1 && (
-          <div className="ai-panel" style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-            <div style={{ maxWidth: 560 }}>
-              <h2><Sparkles size={20} /> {busiest.cropName} has {busiest.bidCount} competing bids</h2>
-              <p style={{ marginTop: 6 }}>Run the AI bid analysis to see the highest, lowest and average offer, with a plain-language summary.</p>
-            </div>
-            <Link className="btn mango" to={`/farmer/listings/${busiest.harvestId}/bids`}>Analyze these bids <ArrowRight size={18} /></Link>
-          </div>
-        )}
 
         <JumpBar items={[{ id: 'overview', label: 'Overview' }, { id: 'listings', label: 'Your listings' }, { id: 'activity', label: 'Bidding activity' }, { id: 'sales', label: 'Recent sales' }]} />
 

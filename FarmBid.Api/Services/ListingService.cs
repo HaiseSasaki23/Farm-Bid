@@ -32,6 +32,7 @@ public class ListingService
             HarvestDate = listing.HarvestDate,
             CreatedAt = listing.CreatedAt,
             Status = listing.Status,
+            ImageUrls = listing.Images.OrderBy(i => i.Id).Select(i => i.ImageUrl).ToList(),
 
             Farmer = listing.Farmer == null ? null : new FarmerSummaryDto
             {
@@ -91,7 +92,8 @@ public class ListingService
             HarvestDate = request.HarvestDate,
             BidDeadline = request.BidDeadline,
             Status = "Active",
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            Images = request.ImageUrls.Where(x => !string.IsNullOrWhiteSpace(x)).Take(8).Select(x => new ListingImage { ImageUrl = x }).ToList()
         };
 
         await _listingRepository.AddAsync(listing);
@@ -151,6 +153,10 @@ public class ListingService
         listing.Location = request.Location.Trim();
         listing.HarvestDate = request.HarvestDate;
         listing.BidDeadline = request.BidDeadline;
+
+        listing.Images.Clear();
+        foreach (var imageUrl in request.ImageUrls.Where(x => !string.IsNullOrWhiteSpace(x)).Take(8))
+            listing.Images.Add(new ListingImage { ImageUrl = imageUrl });
 
         await _listingRepository.SaveChangesAsync();
 

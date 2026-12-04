@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Banknote, CircleCheck, Gavel, Store } from 'lucide-react';
-import { bidService, harvestService, transactionService } from '../../api';
+import { bidService, harvestService, transactionService } from '../../services';
 import { useAuth } from '../../context/AuthContext';
 import { useQuery } from '../../hooks/useQuery';
 import { num, peso, timeAgo } from '../../lib/format';
@@ -11,15 +11,14 @@ import { CropArt, Empty, ErrorBanner, Loading, PageHeader, PriceTag, Stat, Statu
 export function BuyerDashboard() {
   const { user } = useAuth();
   const q = useQuery(async () => {
-    const [bids, listings, txs, rated] = await Promise.all([bidService.mine(), harvestService.search({ sort: 'newest' }), transactionService.mine(), harvestService.search({ sort: 'topRated' })]);
-    return { bids, listings, txs, rated };
+    const [bids, listings, txs] = await Promise.all([bidService.mine(), harvestService.search({ sort: 'newest' }), transactionService.mine()]);
+    return { bids, listings, txs };
   }, []);
 
   if (q.loading && !q.data) return <Loading variant="page" />;
   if (q.error) return <ErrorBanner message={q.error} />;
-  const { bids, listings, txs, rated } = q.data!;
+  const { bids, listings, txs } = q.data!;
   const newest = listings.slice(0, 5);
-  const topRated = rated.filter((l) => l.farmerRating.average !== null && !newest.some((n) => n.harvestId === l.harvestId)).slice(0, 3);
 
   const pending = bids.filter((b) => b.status === 'Pending');
   const accepted = bids.filter((b) => b.status === 'Accepted');
@@ -41,7 +40,7 @@ export function BuyerDashboard() {
           <Stat art="coins" label="Total spent" icon={<Banknote size={16} />} value={spent} format={peso} sub={`${txs.filter((t) => t.status === 'Completed').length} completed`} />
         </div>
 
-        <JumpBar items={[{ id: 'fresh', label: 'Fresh harvests' }, ...(topRated.length ? [{ id: 'rated', label: 'Top-rated sellers' }] : []), { id: 'bids', label: 'Your bids' }, { id: 'purchases', label: 'Purchases' }]} />
+        <JumpBar items={[{ id: 'fresh', label: 'Fresh harvests' }, { id: 'bids', label: 'Your bids' }, { id: 'purchases', label: 'Purchases' }]} />
 
         <section id="fresh" className="feed-sec">
           <FeedHead title="Fresh harvests" hint="Newest lots from farmers. Bid on the whole lot." to="/buyer/browse" />
@@ -51,13 +50,6 @@ export function BuyerDashboard() {
             <div className="grid-3">{newest.map((l) => <ListingCard key={l.harvestId} listing={l} />)}</div>
           )}
         </section>
-
-        {topRated.length > 0 && (
-          <section id="rated" className="feed-sec">
-            <FeedHead title="From top-rated sellers" hint="Farmers other buyers rated highly after a sale." to="/buyer/browse" />
-            <div className="grid-3">{topRated.map((l) => <ListingCard key={l.harvestId} listing={l} />)}</div>
-          </section>
-        )}
 
         <section id="bids" className="feed-sec">
           <FeedHead title="Your bids" hint="Where your offers stand right now." to="/buyer/bids" />

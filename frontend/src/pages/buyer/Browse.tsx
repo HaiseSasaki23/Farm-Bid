@@ -1,6 +1,6 @@
 import { Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { harvestService } from '../../api';
+import { harvestService } from '../../services';
 import { useQuery } from '../../hooks/useQuery';
 import type { ListingFilters } from '../../types';
 import { ListingCard } from '../../components/ListingCard';
@@ -72,7 +72,6 @@ export function Browse() {
             <option value="newest">Newest listing</option>
             <option value="lowestPrice">Lowest price</option>
             <option value="highestPrice">Highest starting price</option>
-            <option value="topRated">Top-rated sellers</option>
           </select>
         </div>
         <div className="field c3">

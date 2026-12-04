@@ -38,6 +38,7 @@ export interface HarvestListing {
   startingPrice: number; // per unit
   description: string;
   imagePath?: string; // URL or data URL
+  imagePaths?: string[];
   status: ListingStatus;
   createdAt: string;
 }
@@ -115,11 +116,71 @@ export interface AIAnalysis {
   analyzedAt: string;
 }
 
+export interface MarketOverview {
+  activeListings: number;
+  totalListedQuantityKg: number;
+  totalBids: number;
+  completedTransactions: number;
+  totalSalesValue: number;
+}
+
+export interface CropPerformance {
+  categoryId: number;
+  categoryName: string;
+  cropName: string;
+  totalListings: number;
+  activeListings: number;
+  totalQuantityListedKg: number;
+  totalBids: number;
+  completedTransactions: number;
+  totalSalesValue: number;
+}
+
+export interface PriceTrend {
+  categoryId: number;
+  categoryName: string;
+  cropName: string;
+  date: string;
+  averageStartingPrice: number;
+  lowestStartingPrice: number;
+  highestStartingPrice: number;
+  totalListings: number;
+}
+
+export interface AnonymizedFarmerPerformance {
+  farmerLabel: string;
+  totalListings: number;
+  activeListings: number;
+  totalQuantityListedKg: number;
+  totalBidsReceived: number;
+  completedTransactions: number;
+  totalSalesValue: number;
+}
+
+export interface FarmerOwnPerformance {
+  totalListings: number;
+  activeListings: number;
+  totalQuantityListedKg: number;
+  totalBidsReceived: number;
+  completedTransactions: number;
+  totalSalesValue: number;
+}
+
+export interface MarketReport {
+  reportId: number;
+  reportType: string;
+  reportContent: string;
+  modelName?: string;
+  periodStart: string;
+  periodEnd: string;
+  generatedAt: string;
+}
+
 // ---- View models (what the screens consume) ----
 
 export interface ListingView extends HarvestListing {
   farmer: PublicUser;
-  bidCount: number; // pending bids
+  bidCount: number; // all bids on the listing
   farmerRating: SellerRating;
 }
 
@@ -155,6 +216,7 @@ export interface RegisterInput {
 
 export interface ListingInput {
   cropName: string;
+  categoryId: number;
   quantity: number;
   unit: string;
   grade: Grade;
@@ -164,6 +226,7 @@ export interface ListingInput {
   startingPrice: number;
   description: string;
   imagePath?: string;
+  imagePaths?: string[];
 }
 
 export interface ListingFilters {

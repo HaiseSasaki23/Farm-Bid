@@ -29,42 +29,40 @@ public class AIReportService
 
     public async Task<MarketReportDto> GenerateOverallReportAsync(
         long userId,
+        bool isOverall = true,
+        DateTime? requestedStartDate = null,
+        DateTime? requestedEndDate = null,
         CancellationToken cancellationToken = default)
     {
+        // Date-only values from the browser deserialize as Kind=Unspecified.
+        // PostgreSQL timestamptz requires UTC values, so normalize them before
+        // using them in EF queries and before persisting the report period.
+        var startDate = requestedStartDate.HasValue
+            ? DateTime.SpecifyKind(requestedStartDate.Value.Date, DateTimeKind.Utc)
+            : (DateTime?)null;
+        var endDate = requestedEndDate.HasValue
+            ? DateTime.SpecifyKind(requestedEndDate.Value.Date, DateTimeKind.Utc)
+            : (DateTime?)null;
+        if (startDate.HasValue && endDate.HasValue && endDate < startDate)
+            throw new ArgumentException("The report end date cannot be before the start date.");
+
         // 1. Retrieve the four existing statistics datasets.
         var overview = await _marketInsightsService
-            .GetMarketOverviewAsync();
+            .GetMarketOverviewAsync(startDate, endDate);
 
         var cropPerformance = await _marketInsightsService
-            .GetCropPerformanceAsync();
+            .GetCropPerformanceAsync(startDate, endDate);
 
         var priceTrends = await _marketInsightsService
-            .GetPriceTrendsAsync();
+            .GetPriceTrendsAsync(startDate, endDate);
 
-        var farmerPerformance = await _marketInsightsService
-            .GetFarmerPerformanceAsync();
-
-        // 2. Anonymize farmer names before sending data to Gemini.
-        var anonymizedFarmerPerformance = farmerPerformance
-            .Select((farmer, index) => new
-            {
-                Farmer = $"Farmer {index + 1}",
-                farmer.TotalListings,
-                farmer.ActiveListings,
-                farmer.TotalQuantityListedKg,
-                farmer.TotalBidsReceived,
-                farmer.CompletedTransactions,
-                farmer.TotalSalesValue
-            })
-            .ToList();
-
-        // 3. Organize the statistics into structured JSON.
+        // 2. Organize only marketplace-level statistics into structured JSON.
+        // Individual farmer performance is deliberately excluded from reports.
         var statisticsData = new
         {
             MarketOverview = overview,
             CropPerformance = cropPerformance,
-            PriceTrends = priceTrends,
-            FarmerPerformance = anonymizedFarmerPerformance
+            PriceTrends = priceTrends
         };
 
         var jsonOptions = new JsonSerializerOptions
@@ -101,16 +99,14 @@ public class AIReportService
         - Compare their listing activity, bids, and completed sales.
 
         4. Price Trends
-        - Explain the observed changes in crop starting prices.
-        - Identify notable increases, decreases, or stable prices.
+        - Summarize price movement at the overall market or crop-category level.
+        - Do not create sections for individual crop prices.
+        - Do not list every crop's date-by-date price history.
+        - Do not include single-listing price baselines.
+        - Mention broad category patterns only when the supplied data supports them.
         - Remember these are starting prices, not final selling prices.
 
-        5. Farmer Performance
-        - Compare anonymized farmer performance.
-        - Discuss listing activity, bids received, and completed sales.
-        - Never attempt to identify individual farmers.
-
-        6. Recommendations
+        5. Recommendations
         - Provide practical recommendations for farmers and buyers.
         - Base every recommendation on the supplied data.
 
@@ -128,19 +124,13 @@ public class AIReportService
         - Format the report using Markdown headings and bullet points.
         """;
 
-        // 5. Generate the report using the existing GeminiService.
+        // 4. Generate the report using the existing GeminiService.
         string reportContent = await _geminiService
             .GenerateResponseAsync(prompt, cancellationToken);
 
         // 6. Determine the reporting period.
-        DateTime periodStart = priceTrends.Any()
-            ? new DateTime(
-                priceTrends.Min(t => new DateTime(t.Year, t.Month, 1)).Year,
-                priceTrends.Min(t => new DateTime(t.Year, t.Month, 1)).Month,
-                1)
-            : DateTime.UtcNow.Date;
-
-        DateTime periodEnd = DateTime.UtcNow.Date;
+        DateTime periodStart = startDate ?? (priceTrends.Any() ? priceTrends.Min(t => t.Date).Date : DateTime.UtcNow.Date);
+        DateTime periodEnd = endDate ?? DateTime.UtcNow.Date;
 
         // 7. Get the configured Gemini model name.
         string modelName =
@@ -150,7 +140,7 @@ public class AIReportService
         var report = new AiMarketReport
         {
             GeneratedBy = userId,
-            ReportType = "Overall Market Report",
+            ReportType = isOverall ? "Overall Market Report" : "Custom Period Market Report",
             PeriodStart = periodStart,
             PeriodEnd = periodEnd,
             ReportContent = reportContent,
@@ -169,6 +159,8 @@ public class AIReportService
             ReportType = report.ReportType,
             ReportContent = report.ReportContent,
             ModelName = report.ModelName,
+            PeriodStart = report.PeriodStart,
+            PeriodEnd = report.PeriodEnd,
             GeneratedAt = report.GeneratedAt
         };
     }
