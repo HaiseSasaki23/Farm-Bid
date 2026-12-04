@@ -442,7 +442,7 @@ export function ListingForm({
           </div>
 
           <span className="hint">
-            Pick the grade that honestly matches the harvest. Buyers rate you after each sale.
+            Pick the grade that honestly matches the harvest.
           </span>
         </div>
 

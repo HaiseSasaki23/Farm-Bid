@@ -1,19 +1,17 @@
 import { useState } from 'react';
-import { CalendarDays, Check, Package, Receipt, Star, X } from 'lucide-react';
+import { CalendarDays, Check, Package, Receipt, X } from 'lucide-react';
 import { transactionService } from '../services';
 import { useQuery } from '../hooks/useQuery';
 import { useToast } from '../context/ToastContext';
 import { dateShort, num, peso } from '../lib/format';
 import type { Role, TransactionView } from '../types';
-import { RatingModal } from '../components/RatingModal';
-import { Confirm, CropArt, Empty, ErrorBanner, Loading, PageHeader, PriceTag, Stars, Stat, StatusBadge } from '../components/ui';
+import { Confirm, CropArt, Empty, ErrorBanner, Loading, PageHeader, PriceTag, Stat, StatusBadge } from '../components/ui';
 
 export function Transactions({ role }: { role: Role }) {
   const toast = useToast();
   const { data, loading, error } = useQuery(() => transactionService.mine(), []);
   const [target, setTarget] = useState<{ tx: TransactionView; action: 'complete' | 'cancel' } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [rating, setRating] = useState<TransactionView | null>(null);
   const farmer = role === 'Farmer';
 
   const run = async () => {
@@ -79,16 +77,7 @@ export function Transactions({ role }: { role: Role }) {
                       <span><CalendarDays size={14} /> {dateShort(t.transactionDate)}</span>
                     </div>
                     <div className="deal-foot">
-                      {t.rating ? (
-                        <div title={t.rating.comment || undefined}>
-                          <Stars value={t.rating.stars} />
-                          {t.rating.comment && <div className="small faint rating-comment">“{t.rating.comment}”</div>}
-                        </div>
-                      ) : !farmer && t.status === 'Completed' ? (
-                        <button className="btn secondary sm" onClick={() => setRating(t)}><Star size={15} /> Rate farmer</button>
-                      ) : t.status === 'Completed' ? (
-                        <span className="faint small">Not rated yet</span>
-                      ) : <span />}
+                      <span />
                       {farmer && t.status === 'Pending' && (
                         <div className="cell-actions">
                           <button className="btn primary sm" onClick={() => setTarget({ tx: t, action: 'complete' })}><Check size={16} /> Complete</button>
@@ -103,8 +92,6 @@ export function Transactions({ role }: { role: Role }) {
           )}
         </div>
       )}
-
-      {rating && <RatingModal tx={rating} onClose={() => setRating(null)} />}
 
       {target && (
         <Confirm

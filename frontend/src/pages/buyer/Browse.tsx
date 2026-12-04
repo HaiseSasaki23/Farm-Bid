@@ -72,7 +72,6 @@ export function Browse() {
             <option value="newest">Newest listing</option>
             <option value="lowestPrice">Lowest price</option>
             <option value="highestPrice">Highest starting price</option>
-            <option value="topRated">Top-rated sellers</option>
           </select>
         </div>
         <div className="field c3">
