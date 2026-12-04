@@ -1,5 +1,10 @@
+<div align="center">
+  
 # 🌾 FarmBid
+
 ### From Farm to Market. A Smarter Way to Trade.
+
+</div>
 
 <p align="center">
   <strong>Agricultural Marketplace and Bidding Platform</strong>
@@ -296,21 +301,17 @@ Suggested screenshots:
 - Bidding Interface
 - Transaction Management
 
+
 ## 👥 Development Team
 
-FarmBid is developed through collaboration among three main development roles.
+Meet the developers behind FarmBid.
 
-| Role | Responsibilities |
-|---|---|
-| **Ken Frankie G. Mendoza** | Develops the user interface, implements frontend components, manages client-side interactions, and integrates the frontend with backend API services. |
-| **Lance Kert O. Mendoza** | Develops REST API endpoints, implements application logic, manages database integration, and handles server-side operations. |
-| **Gian Louie D. Baes** | Develops and integrates AI-related functionalities that support the FarmBid agricultural marketplace. |
+| Developer | Role |
+|:---:|:---:
+| [Ken Frankie G. Mendoza](GITHUB_PROFILE_OR_REPOSITORY_LINK) | Frontend Developer |
+| [Lance Kert O. Mendoza](GITHUB_PROFILE_OR_REPOSITORY_LINK) | Backend Developer |
+| [Gian Louie D. Baes](GITHUB_PROFILE_OR_REPOSITORY_LINK) | AI Developer |
 
-### Contributors
-
-- Frontend Developer – [Name]
-- Backend Developer – [Name]
-- AI Developer – [Name]
 
 ## 📌 Project Information
 
