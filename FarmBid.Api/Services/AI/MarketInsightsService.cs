@@ -14,19 +14,19 @@ public class MarketInsightsService
         _statisticsRepository = statisticsRepository;
     }
 
-    public async Task<MarketOverviewDto> GetMarketOverviewAsync()
+    public async Task<MarketOverviewDto> GetMarketOverviewAsync(DateTime? startDate = null, DateTime? endDate = null)
     {
-        return await _statisticsRepository.GetMarketOverviewAsync();
+        return await _statisticsRepository.GetMarketOverviewAsync(startDate, endDate);
     }
 
-    public async Task<List<CropPerformanceDto>> GetCropPerformanceAsync()
+    public async Task<List<CropPerformanceDto>> GetCropPerformanceAsync(DateTime? startDate = null, DateTime? endDate = null)
     {
-        return await _statisticsRepository.GetCropPerformanceAsync();
+        return await _statisticsRepository.GetCropPerformanceAsync(startDate, endDate);
     }
 
-    public async Task<List<PriceTrendDto>> GetPriceTrendsAsync()
+    public async Task<List<PriceTrendDto>> GetPriceTrendsAsync(DateTime? startDate = null, DateTime? endDate = null)
     {
-        return await _statisticsRepository.GetPriceTrendsAsync();
+        return await _statisticsRepository.GetPriceTrendsAsync(startDate, endDate);
     }
 
     public async Task<List<FarmerPerformanceDto>> GetFarmerPerformanceAsync()

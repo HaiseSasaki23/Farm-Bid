@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Gavel, Info, Sparkles, X } from 'lucide-react';
-import { aiAnalysisService, bidService, harvestService } from '../../services';
+import { ArrowLeft, Check, Gavel, Info, X } from 'lucide-react';
+import { bidService, harvestService } from '../../services';
 import { useQuery } from '../../hooks/useQuery';
 import { useToast } from '../../context/ToastContext';
 import { dateShort, num, peso, timeAgo } from '../../lib/format';
-import type { AIAnalysis, BidView } from '../../types';
+import type { BidView } from '../../types';
 import { Confirm, CropArt, Empty, ErrorBanner, GradeBadge, Loading, PriceTag, StatusBadge } from '../../components/ui';
 
 export function ListingBids() {
@@ -13,9 +13,6 @@ export function ListingBids() {
   const toast = useToast();
   const q = useQuery(async () => ({ listing: await harvestService.get(id), bids: await bidService.forListing(id) }), [id]);
 
-  const [ai, setAi] = useState<AIAnalysis | null>(null);
-  const [aiBusy, setAiBusy] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
   const [decision, setDecision] = useState<{ bid: BidView; action: 'accept' | 'reject' } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -26,19 +23,6 @@ export function ListingBids() {
   const pending = bids.filter((b) => b.status === 'Pending');
   const topAmount = pending.length ? Math.max(...pending.map((b) => b.bidAmount)) : null;
   const open = listing.status === 'Available';
-
-  const analyze = async () => {
-    setAiBusy(true);
-    setAiError(null);
-    try {
-      setAi(await aiAnalysisService.analyze(id));
-    } catch (e) {
-      setAi(null);
-      setAiError(e instanceof Error ? e.message : 'Analysis unavailable.');
-    } finally {
-      setAiBusy(false);
-    }
-  };
 
   const decide = async () => {
     if (!decision) return;
@@ -51,7 +35,6 @@ export function ListingBids() {
         await bidService.reject(decision.bid.bidId);
         toast('Bid rejected. The buyer was notified.');
       }
-      setAi(null);
       setDecision(null);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not update the bid.', 'error');
@@ -86,7 +69,7 @@ export function ListingBids() {
         <div className="banner info" style={{ marginBottom: 18 }}><Info size={18} /><span>A bid on this listing was accepted. Finish the sale under <Link to="/farmer/transactions">Sales</Link>.</span></div>
       )}
 
-      <div className="split">
+      <div>
         <section className="card">
           <div className="card-head">
             <h2>Offers <span className="faint" style={{ fontWeight: 500 }}>({bids.length})</span></h2>
@@ -125,32 +108,6 @@ export function ListingBids() {
           )}
         </section>
 
-        <aside className="ai-panel">
-          <h2><Sparkles size={20} /> AI bid analysis</h2>
-          <p style={{ marginTop: 8, color: '#b4d3c1' }}>Compare pending offers and get a short summary. You decide; the analysis is advice only.</p>
-
-          {ai && (
-            <>
-              <div className="nums">
-                <div><small>Highest</small><strong className="num">{peso(ai.highestBid)}</strong></div>
-                <div><small>Average</small><strong className="num">{peso(ai.averageBid)}</strong></div>
-                <div><small>Lowest</small><strong className="num">{peso(ai.lowestBid)}</strong></div>
-              </div>
-              <p className="summary">{ai.analysisSummary}</p>
-              <p className="small" style={{ marginTop: 10, color: '#a8cbb6' }}>Analyzed {timeAgo(ai.analyzedAt)}. Prices are per {listing.unit}.</p>
-            </>
-          )}
-          {aiError && (
-            <div className="banner error" style={{ marginTop: 14 }} role="alert">
-              <Info size={18} />
-              <span>{aiError} You can still accept or reject offers yourself.</span>
-            </div>
-          )}
-          <button className="btn mango block" style={{ marginTop: 16 }} onClick={analyze} disabled={aiBusy || pending.length === 0}>
-            {aiBusy ? <><span className="spinner" /> Analyzing offers…</> : ai ? 'Run again' : 'Analyze offers'}
-          </button>
-          {pending.length === 0 && <p className="small" style={{ marginTop: 10, color: '#a8cbb6' }}>No pending offers to analyze.</p>}
-        </aside>
       </div>
 
       {decision && (

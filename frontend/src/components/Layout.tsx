@@ -23,6 +23,7 @@ const NAV: Record<Role, Item[]> = {
     { to: '/buyer', label: 'Dashboard', icon: <LayoutDashboard size={19} />, end: true },
     { to: '/buyer/browse', label: 'Browse harvests', icon: <Store size={19} /> },
     { to: '/buyer/bids', label: 'My bids', icon: <Gavel size={19} /> },
+    { to: '/buyer/insights', label: 'Market insights', icon: <Sparkles size={19} /> },
     { to: '/buyer/transactions', label: 'Purchases', icon: <Receipt size={19} /> },
     { to: '/buyer/notifications', label: 'Notifications', icon: <Bell size={19} />, badge: true },
   ],

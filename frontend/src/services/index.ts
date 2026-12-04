@@ -5,6 +5,6 @@ export { harvestService } from './listings';
 export { bidService } from './bids';
 export { transactionService } from './transactions';
 export { notificationService } from './notifications';
-export { aiAnalysisService } from './ai';
+export { marketInsightsService, aiReportService } from './ai';
 export { ApiError } from '../lib/http';
 export { subscribe } from './events';

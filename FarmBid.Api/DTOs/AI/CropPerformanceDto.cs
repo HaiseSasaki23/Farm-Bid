@@ -3,6 +3,10 @@ namespace FarmBid.Api.DTOs.AI;
 
 public class CropPerformanceDto
 {
+    public long CategoryId { get; set; }
+
+    public string CategoryName { get; set; } = string.Empty;
+
     public string CropName { get; set; } = string.Empty;
 
     public int TotalListings { get; set; }

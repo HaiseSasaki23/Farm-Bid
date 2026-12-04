@@ -91,6 +91,7 @@ public class AIReportController : ControllerBase
     // Generates and saves a new overall market report.
     [HttpPost("generate")]
     public async Task<IActionResult> GenerateOverallReport(
+        [FromBody] GenerateMarketReportRequest? request,
         CancellationToken cancellationToken)
     {
         var userIdClaim = User.FindFirstValue(
@@ -104,6 +105,8 @@ public class AIReportController : ControllerBase
             var report = await _aiReportService
                 .GenerateOverallReportAsync(
                     userId,
+                    request?.StartDate,
+                    request?.EndDate,
                     cancellationToken);
 
             return Ok(report);
@@ -114,6 +117,10 @@ public class AIReportController : ControllerBase
             {
                 message = "Unable to generate the AI report. Please try again later."
             });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
         catch (OperationCanceledException)
             when (cancellationToken.IsCancellationRequested)

@@ -46,6 +46,7 @@ export function App() {
         <Route path="browse" element={<Browse />} />
         <Route path="listings/:id" element={<ListingDetail />} />
         <Route path="bids" element={<MyBids />} />
+        <Route path="insights" element={<Insights />} />
         <Route path="transactions" element={<Transactions role="Buyer" />} />
         <Route path="notifications" element={<Notifications />} />
       </Route>

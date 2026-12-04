@@ -115,11 +115,69 @@ export interface AIAnalysis {
   analyzedAt: string;
 }
 
+export interface MarketOverview {
+  activeListings: number;
+  totalListedQuantityKg: number;
+  totalBids: number;
+  completedTransactions: number;
+  totalSalesValue: number;
+}
+
+export interface CropPerformance {
+  categoryId: number;
+  categoryName: string;
+  cropName: string;
+  totalListings: number;
+  activeListings: number;
+  totalQuantityListedKg: number;
+  totalBids: number;
+  completedTransactions: number;
+  totalSalesValue: number;
+}
+
+export interface PriceTrend {
+  categoryId: number;
+  categoryName: string;
+  cropName: string;
+  date: string;
+  averageStartingPrice: number;
+  lowestStartingPrice: number;
+  highestStartingPrice: number;
+  totalListings: number;
+}
+
+export interface AnonymizedFarmerPerformance {
+  farmerLabel: string;
+  totalListings: number;
+  activeListings: number;
+  totalQuantityListedKg: number;
+  totalBidsReceived: number;
+  completedTransactions: number;
+  totalSalesValue: number;
+}
+
+export interface FarmerOwnPerformance {
+  totalListings: number;
+  activeListings: number;
+  totalQuantityListedKg: number;
+  totalBidsReceived: number;
+  completedTransactions: number;
+  totalSalesValue: number;
+}
+
+export interface MarketReport {
+  reportId: number;
+  reportType: string;
+  reportContent: string;
+  modelName?: string;
+  generatedAt: string;
+}
+
 // ---- View models (what the screens consume) ----
 
 export interface ListingView extends HarvestListing {
   farmer: PublicUser;
-  bidCount: number; // pending bids
+  bidCount: number; // all bids on the listing
   farmerRating: SellerRating;
 }
 

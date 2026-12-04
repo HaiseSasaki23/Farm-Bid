@@ -235,14 +235,19 @@ export const harvestService = {
   },
 
   async mine() {
-    const [userId, listings] = await Promise.all([
+    const [userId, listings, bids] = await Promise.all([
       currentUserId(),
       request<ApiListing[]>('/api/Listing'),
+      request<Array<{ listingId: number }>>('/api/Bid'),
     ]);
 
     return listings
       .filter((x) => x.farmerId === userId)
-      .map(mapListing);
+      .map((value) => ({
+        ...mapListing(value),
+        // Show the actual number of bids, including accepted/completed bids.
+        bidCount: bids.filter((bid) => bid.listingId === value.id).length,
+      }));
   },
 
   async create(input: ListingInput): Promise<HarvestListing> {
