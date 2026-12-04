@@ -985,3 +985,6 @@ main.page::after { content: ''; position: absolute; bottom: 0; left: calc(50% - 
   .fl-card .foot { flex-wrap: wrap; }
   .fl-card .cell-actions { flex-wrap: wrap; flex: 1 1 100%; justify-content: flex-start; }
 }
+
+/* Notifications are not ready yet: hide every link to that page */
+a[href$="/notifications"] { display: none !important; }
