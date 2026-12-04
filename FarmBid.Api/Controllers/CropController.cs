@@ -23,6 +23,7 @@ public class CropController : ControllerBase
     {
         var crops = await _context.Crops
             .AsNoTracking()
+            .Where(c => !c.IsArchived && !c.Category!.IsArchived)
             .OrderBy(c => c.CropName)
             .ToListAsync();
 
@@ -35,6 +36,7 @@ public class CropController : ControllerBase
     {
         var categories = await _context.CropCategories
             .AsNoTracking()
+            .Where(c => !c.IsArchived)
             .OrderBy(c => c.CategoryName)
             .Select(c => new
             {
@@ -42,6 +44,7 @@ public class CropController : ControllerBase
                 c.CategoryName,
                 Crops = c.Crops
                     .OrderBy(x => x.CropName)
+                    .Where(x => !x.IsArchived)
                     .Select(x => new { x.Id, x.CropName })
                     .ToList()
             })

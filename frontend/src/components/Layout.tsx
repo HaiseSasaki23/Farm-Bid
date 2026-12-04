@@ -27,6 +27,9 @@ const NAV: Record<Role, Item[]> = {
     { to: '/buyer/transactions', label: 'Purchases', icon: <Receipt size={19} /> },
     { to: '/buyer/notifications', label: 'Notifications', icon: <Bell size={19} />, badge: true },
   ],
+  Admin: [
+    { to: '/admin', label: 'Admin dashboard', icon: <LayoutDashboard size={19} />, end: true },
+  ],
 };
 
 export function Brand() {
@@ -60,7 +63,7 @@ export function AppShell({ role }: { role: Role }) {
 
   if (!ready) return <Loading />;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.role !== role) return <Navigate to={user.role === 'Farmer' ? '/farmer' : '/buyer'} replace />;
+  if (user.role !== role) return <Navigate to={user.role === 'Farmer' ? '/farmer' : user.role === 'Admin' ? '/admin' : '/buyer'} replace />;
 
   const count = unread.data ?? 0;
   const items = NAV[role];

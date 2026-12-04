@@ -9,5 +9,7 @@ public class CropCategory
 
     public string? Description { get; set; }
 
+    public bool IsArchived { get; set; }
+
     public ICollection<Crop> Crops { get; set; } = new List<Crop>();
 }

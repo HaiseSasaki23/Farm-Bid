@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUp, Wheat } from 'lucide-react';
+import { Wheat } from 'lucide-react';
 import { GRADE_INFO } from '../lib/format';
 import type { Grade, Role } from '../types';
 
@@ -16,11 +16,15 @@ const LINKS: Record<Role, { to: string; label: string }[]> = {
     { to: '/buyer/bids', label: 'My bids' },
     { to: '/buyer/transactions', label: 'Purchases' },
   ],
+  Admin: [
+    { to: '/admin', label: 'Admin dashboard' },
+  ],
 };
 
 const STEPS: Record<Role, string[]> = {
   Farmer: ['List your harvest by the kilo.', 'Compare offers and accept the best one.', 'Confirm the pickup to close the sale.'],
   Buyer: ['Find a lot that fits your business.', 'Name your price per kg for the whole lot.', 'Pick it up once the farmer accepts.'],
+  Admin: ['Review platform activity.', 'Manage accounts and the crop catalog.', 'Archive outdated records safely.'],
 };
 
 export function Footer({ role }: { role: Role }) {
@@ -57,7 +61,6 @@ export function Footer({ role }: { role: Role }) {
 
       <div className="site-foot-bar">
         <span>© {new Date().getFullYear()} FarmBid · Bulk produce, sold by the kilo.</span>
-        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ArrowUp size={15} /> Back to top</button>
       </div>
     </footer>
   );
