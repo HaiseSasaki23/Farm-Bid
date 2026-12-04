@@ -68,8 +68,11 @@ function ReportContent({ content }: { content: string }) {
   });
   if (current.lines.some((x) => x.trim())) sections.push(current);
 
+  const hiddenPriceSections = /starting prices?|price baseline|recorded starting prices?/i;
+  const visibleSections = sections.filter((section) => !hiddenPriceSections.test(section.title));
+
   return <div className="report-body" style={{ display: 'grid', gap: 14 }}>
-    {sections.map((section, sectionIndex) => <article key={`${section.title}-${sectionIndex}`} className="card" style={{ padding: '18px 20px', background: 'var(--paper)' }}>
+    {visibleSections.map((section, sectionIndex) => <article key={`${section.title}-${sectionIndex}`} className="card" style={{ padding: '18px 20px', background: 'var(--paper)' }}>
       <div className="row" style={{ gap: 10, marginBottom: 8 }}><span style={{ display: 'grid', placeItems: 'center', width: 30, height: 30, borderRadius: 10, background: 'var(--mango)', color: '#fff', fontWeight: 800 }}>{sectionIndex + 1}</span><h3 style={{ color: 'var(--ink)' }}>{section.title}</h3></div>
       <div style={{ lineHeight: 1.7 }}>{renderReportLines(section.lines)}</div>
     </article>)}

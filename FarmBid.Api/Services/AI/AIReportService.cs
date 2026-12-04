@@ -99,8 +99,11 @@ public class AIReportService
         - Compare their listing activity, bids, and completed sales.
 
         4. Price Trends
-        - Explain the observed changes in crop starting prices.
-        - Identify notable increases, decreases, or stable prices.
+        - Summarize price movement at the overall market or crop-category level.
+        - Do not create sections for individual crop prices.
+        - Do not list every crop's date-by-date price history.
+        - Do not include single-listing price baselines.
+        - Mention broad category patterns only when the supplied data supports them.
         - Remember these are starting prices, not final selling prices.
 
         5. Recommendations
