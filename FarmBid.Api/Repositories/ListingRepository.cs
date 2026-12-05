@@ -74,6 +74,14 @@ public class ListingRepository
     // Delete listing
     public async Task DeleteAsync(HarvestingListing listing)
     {
+        // Images are stored in a separate table and the database relationship
+        // intentionally uses Restrict. Remove the child rows explicitly before
+        // deleting the listing so PostgreSQL does not reject the FK change.
+        var images = await _context.ListingImages
+            .Where(i => i.ListingId == listing.Id)
+            .ToListAsync();
+
+        _context.ListingImages.RemoveRange(images);
         _context.HarvestingListings.Remove(listing);
         await _context.SaveChangesAsync();
     }

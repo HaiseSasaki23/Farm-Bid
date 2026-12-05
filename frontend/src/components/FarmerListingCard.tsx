@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Eye, EyeOff, Gavel, MapPin, Package, Pencil, Trash2 } from 'lucide-react';
+import { Gavel, MapPin, Package, Pencil, Trash2 } from 'lucide-react';
 import type { ListingView } from '../types';
 import { dateShort, num } from '../lib/format';
 import { CropArt, GradeBadge, PriceTag, StatusBadge } from './ui';
@@ -59,12 +59,6 @@ export function FarmerListingCard({ listing: l, actions }: { listing: ListingVie
           </Link>
           <div className="cell-actions">
             <button className="btn ghost icon" title={locked ? 'Locked while a transaction is pending' : 'Edit'} aria-label={`Edit ${l.cropName}`} disabled={locked} onClick={actions.onEdit}><Pencil size={17} /></button>
-            {l.status === 'Unavailable' ? (
-              <button className="btn ghost icon" title="Reopen listing" aria-label={`Reopen ${l.cropName}`} onClick={actions.onReopen}><Eye size={17} /></button>
-            ) : (
-              <button className="btn ghost icon" title="Close listing (mark unavailable)" aria-label={`Close ${l.cropName}`} disabled={locked || l.status === 'Sold'} onClick={actions.onClose}><EyeOff size={17} /></button>
-            )}
-            <button className="btn ghost icon" title="Mark as sold" aria-label={`Mark ${l.cropName} as sold`} disabled={locked || l.status === 'Sold'} onClick={actions.onSold}><BadgeCheck size={17} /></button>
             <button className="btn ghost icon" title="Delete" aria-label={`Delete ${l.cropName}`} disabled={locked} onClick={actions.onDelete}><Trash2 size={17} /></button>
           </div>
         </div>
